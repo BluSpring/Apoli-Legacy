@@ -1,13 +1,15 @@
 package io.github.apace100.apoli.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.apace100.apoli.Apoli;
 import io.github.apace100.apoli.component.PowerHolderComponent;
 import io.github.apace100.apoli.power.PowerType;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,6 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -31,7 +32,7 @@ public class PowerCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-			literal("power").requires(scs -> scs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+			literal("power").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(literal("grant")
 					.then(argument("targets", EntityArgument.entities())
 						.then(argument("power", PowerTypeArgumentType.power())
@@ -54,7 +55,7 @@ public class PowerCommand {
 				.then(literal("list")
 					.then(argument("target", EntityArgument.entity())
 						.executes(context -> listPowers(context, false))
-						.then(argument("subpowers", BoolArgumentType.bool())
+						.then(argument("subpowers", BooleanArgument.bool())
 							.executes(context -> listPowers(context, true))))
 				)
 				.then(literal("has")

@@ -24,7 +24,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FogType;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -45,7 +44,7 @@ public abstract class BackgroundRendererMixin {
         return value;
     }
 
-    @ModifyExpressionValue(method = "getFogType", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;", ordinal = 0))
+    @ModifyExpressionValue(method = "getFogType", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFogType()Lnet/minecraft/world/level/material/FogType;", ordinal = 0))
     private static FogType modifyCameraSubmersionTypeRender(FogType original, @Local(argsOnly = true) Camera camera) {
         if(camera.entity() instanceof LivingEntity) {
             for(ModifyCameraSubmersionTypePower p : PowerHolderComponent.getPowers(camera.entity(), ModifyCameraSubmersionTypePower.class)) {
@@ -82,7 +81,7 @@ public abstract class BackgroundRendererMixin {
     }
 
     @Inject(method = "setupFog", at = @At("TAIL"))
-    private static void modifyFogData(Camera camera, int i, DeltaTracker deltaTracker, float f, ClientLevel clientLevel, CallbackInfoReturnable<Vector4f> cir, @Local FogData fogData, @Local FogType fogType) {
+    private static void modifyFogData(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir, @Local(name = "fog") FogData fogData, @Local(name = "fogType") FogType fogType) {
         if(camera.entity() instanceof LivingEntity) {
             List<PhasingPower> phasings = PowerHolderComponent.getPowers(camera.entity(), PhasingPower.class);
             if(phasings.stream().anyMatch(pp -> pp.getRenderType() == PhasingPower.RenderType.BLINDNESS)) {

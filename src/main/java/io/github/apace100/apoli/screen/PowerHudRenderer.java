@@ -23,7 +23,7 @@ public class PowerHudRenderer implements GameHudRender {
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void render(GuiGraphicsExtractor context, float delta) {
+    public void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         PowerHolderComponent component = PowerHolderComponent.KEY.get(client.player);
         int x = client.getWindow().getGuiScaledWidth() / 2 + 20 + ((ApoliConfigClient)Apoli.config).resourcesAndCooldowns.hudOffsetX;

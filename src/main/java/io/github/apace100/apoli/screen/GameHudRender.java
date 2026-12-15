@@ -12,5 +12,5 @@ public interface GameHudRender {
 
     List<GameHudRender> HUD_RENDERS = new ArrayList<>();
 
-    void render(GuiGraphicsExtractor context, float tickDelta);
+    void render(GuiGraphicsExtractor context);
 }

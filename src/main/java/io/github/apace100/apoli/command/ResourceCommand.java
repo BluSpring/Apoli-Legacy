@@ -1,7 +1,6 @@
 package io.github.apace100.apoli.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.apace100.apoli.component.PowerHolderComponent;
@@ -9,12 +8,14 @@ import io.github.apace100.apoli.power.CooldownPower;
 import io.github.apace100.apoli.power.Power;
 import io.github.apace100.apoli.power.PowerType;
 import io.github.apace100.apoli.power.VariableIntPower;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.scores.ScoreAccess;
@@ -28,7 +29,7 @@ public class ResourceCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
-            literal("resource").requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+            literal("resource").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(literal("has")
                     .then(argument("target", EntityArgument.entity())
                         .then(argument("power", PowerTypeArgumentType.power())
@@ -42,13 +43,13 @@ public class ResourceCommand {
                 .then(literal("set")
                     .then(argument("target", EntityArgument.entity())
                         .then(argument("power", PowerTypeArgumentType.power())
-                            .then(argument("value", IntegerArgumentType.integer())
+                            .then(argument("value", IntegerArgument.integer())
                                 .executes((command) -> resource(command, SubCommand.SET)))))
                 )
                 .then(literal("change")
                     .then(argument("target", EntityArgument.entity())
                         .then(argument("power", PowerTypeArgumentType.power())
-                            .then(argument("value", IntegerArgumentType.integer())
+                            .then(argument("value", IntegerArgument.integer())
                                 .executes((command) -> resource(command, SubCommand.CHANGE)))))
                 )
                 .then(literal("operation")
@@ -95,7 +96,7 @@ public class ResourceCommand {
                 }
                 case SET ->
                 {
-                    int i = IntegerArgumentType.getInteger(command, "value");
+                    int i = IntegerArgument.getInteger(command, "value");
                     vIntPower.setValue(i);
                     PowerHolderComponent.syncPower(player, powerType);
                     command.getSource().sendSuccess(() -> Component.translatable("commands.scoreboard.players.set.success.single", powerType.getIdentifier(), player.getScoreboardName(), i), true);
@@ -103,7 +104,7 @@ public class ResourceCommand {
                 }
                 case CHANGE ->
                 {
-                    int i = IntegerArgumentType.getInteger(command, "value");
+                    int i = IntegerArgument.getInteger(command, "value");
                     int total = vIntPower.getValue() + i;
                     vIntPower.setValue(total);
                     PowerHolderComponent.syncPower(player, powerType);
@@ -135,7 +136,7 @@ public class ResourceCommand {
                 }
                 case SET ->
                 {
-                    int i = IntegerArgumentType.getInteger(command, "value");
+                    int i = IntegerArgument.getInteger(command, "value");
                     cooldownPower.setCooldown(i);
                     PowerHolderComponent.syncPower(player, powerType);
                     command.getSource().sendSuccess(() -> Component.translatable("commands.scoreboard.players.set.success.single", powerType.getIdentifier(), player.getScoreboardName(), i), true);
@@ -143,7 +144,7 @@ public class ResourceCommand {
                 }
                 case CHANGE ->
                 {
-                    int i = IntegerArgumentType.getInteger(command, "value");
+                    int i = IntegerArgument.getInteger(command, "value");
                     cooldownPower.modify(i);
                     PowerHolderComponent.syncPower(player, powerType);
                     command.getSource().sendSuccess(() -> Component.translatable("commands.scoreboard.players.add.success.single", i, powerType.getIdentifier(), player.getScoreboardName(), cooldownPower.getRemainingTicks()), true);

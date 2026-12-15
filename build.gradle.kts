@@ -94,7 +94,7 @@ dependencies {
 	})
 
 	implementation("com.terraformersmc:modmenu:${project.property("modmenu_version")}")
-	include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.7-beta.3")!!)!!)
+	include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.9")!!)!!)
 
 	include(api("de.dafuqs:additionalentityattributes:${project.property("aea_version")}")!!)
 	// modImplementation "de.dafuqs:AdditionalEntityAttributes:${project.aea_version}"

@@ -103,7 +103,7 @@ public abstract class GameRendererMixin {
         }
     }
 
-    @WrapOperation(method = "extractCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"))
+    @WrapOperation(method = "extractCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFogType()Lnet/minecraft/world/level/material/FogType;"))
     private FogType modifySubmersionType(Camera camera, Operation<FogType> original) {
         FogType fogType = original.call(camera);
         if(camera.entity() instanceof LivingEntity) {

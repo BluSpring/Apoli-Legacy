@@ -275,7 +275,7 @@ public abstract class LivingEntityMixin extends Entity implements ModifiableFood
         }
     }
 
-    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;removeFrost()V"))
+    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;updateFrozenEffectMovementSpeedPenalty()V"))
     private void unfreezeEntityFromPower(CallbackInfo ci) {
         if(PowerHolderComponent.hasPower(this, FreezePower.class)) {
             this.isInPowderSnow = this.prevPowderSnowState;
