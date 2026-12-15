@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -19,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.minecraft.world.inventory.ArmorSlot")
 public abstract class PlayerScreenHandlerMixin extends Slot {
 
-    public PlayerScreenHandlerMixin(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+    public PlayerScreenHandlerMixin(Container container, int slot, int x, int y, Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Environment(EnvType.CLIENT)

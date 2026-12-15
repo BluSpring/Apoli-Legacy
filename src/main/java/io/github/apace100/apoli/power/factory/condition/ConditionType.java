@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import io.github.apace100.apoli.util.NamespaceAlias;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -32,7 +32,7 @@ public class ConditionType<T> {
         return conditionFactory.read(buf);
     }
 
-    public ConditionFactory<T>.Instance read(JsonElement jsonElement, HolderLookup.Provider provider) {
+    public ConditionFactory<T>.Instance read(JsonElement jsonElement, HolderGetter.Provider provider) {
         if(jsonElement.isJsonObject()) {
             JsonObject obj = jsonElement.getAsJsonObject();
             if(!obj.has("type")) {

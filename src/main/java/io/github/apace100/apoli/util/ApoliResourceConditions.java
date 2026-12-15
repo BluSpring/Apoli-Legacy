@@ -14,10 +14,10 @@ import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.fabric.impl.resource.conditions.ResourceConditionsImpl;
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,7 +65,7 @@ public class ApoliResourceConditions {
 		}
 
 		@Override
-		public boolean test(RegistryOps.@Nullable RegistryInfoLookup registryInfo) {
+		public boolean test(HolderGetter.@Nullable Provider registryInfo) {
 			for (String namespace : namespaces) {
 				if (PowerTypes.LOADED_NAMESPACES.contains(namespace) != and) {
 					return !and;

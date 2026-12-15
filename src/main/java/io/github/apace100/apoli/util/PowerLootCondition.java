@@ -7,8 +7,10 @@ import io.github.apace100.apoli.power.PowerType;
 import io.github.apace100.apoli.power.PowerTypeRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -37,6 +39,12 @@ public class PowerLootCondition implements LootItemCondition {
         return CODEC;
     }
 
+    @Override
+    public @Nullable Boolean constantValue(ConstantConditionEvaluationContext context) {
+        return null;
+    }
+
+    @Override
     public boolean test(LootContext lootContext) {
 
         Optional<PowerHolderComponent> optionalPowerHolderComponent = PowerHolderComponent.KEY.maybeGet(
@@ -56,4 +64,7 @@ public class PowerLootCondition implements LootItemCondition {
         return false;
     }
 
+    @Override
+    public void validate(ValidationContext context) {
+    }
 }

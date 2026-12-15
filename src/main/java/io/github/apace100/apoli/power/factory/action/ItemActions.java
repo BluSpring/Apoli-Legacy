@@ -25,6 +25,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.parsing.packrat.commands.CommandParserState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -75,7 +76,7 @@ public class ItemActions {
                     }
                     ServerLevel serverWorld = server.overworld();
                     ItemStack stack = worldAndStack.getSecond();
-                    LootParams lootContextParameterSet = new LootParams.Builder(serverWorld).withParameter(LootContextParams.ORIGIN, new Vec3(0, 0,0)).create(LootContextParamSets.COMMAND);
+                    LootParams lootContextParameterSet = new LootParams.Builder(serverWorld).withParameter(LootContextParams.ORIGIN, new Vec3(0, 0,0)).create(LootContextParamSets.COMMAND_MODIFIER);
                     LootContext lootContext = new LootContext.Builder(lootContextParameterSet).create(Optional.empty());
                     ItemStack newStack = lootFunction.apply(stack, lootContext);
                     ((MutableItemStack)stack).setFrom(newStack);
@@ -111,7 +112,7 @@ public class ItemActions {
             (data, worldAndStack) -> {
                 String nbtString = data.get("nbt");
                 try {
-                    CompoundTag oldTag = TagParser.create(NbtOps.INSTANCE).parseFully(new StringReader(nbtString)).asCompound().get();
+                    CompoundTag oldTag = TagParser.create(NbtOps.INSTANCE).parseFully(CommandParserState.simple(new StringReader(nbtString))).asCompound().get();
                     CompoundTag recreatedTag = new CompoundTag();
                     recreatedTag.putString("id", BuiltInRegistries.ITEM.getKey(worldAndStack.getSecond().getItem()).toString());
                     recreatedTag.putInt("Count", worldAndStack.getSecond().getCount());

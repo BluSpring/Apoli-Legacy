@@ -7,6 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -43,6 +44,10 @@ public class RemovePowerLootFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         StackPowerUtil.removePower(stack, slot, powerId);
         return stack;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     public static net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction.Builder<?> builder(EquipmentSlot slot, Identifier powerId) {

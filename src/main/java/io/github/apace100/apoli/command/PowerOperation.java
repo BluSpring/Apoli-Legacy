@@ -10,25 +10,36 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import io.github.apace100.apoli.power.CooldownPower;
 import io.github.apace100.apoli.power.Power;
 import io.github.apace100.apoli.power.VariableIntPower;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.ScoreAccess;
 
 import java.util.concurrent.CompletableFuture;
 
 // Very similar to OperationArgumentType, but modified to make it work with resources.
-public class PowerOperation implements ArgumentType<PowerOperation.Operation> {
+public record PowerOperation() implements SerializableArgument.ContextFree<PowerOperation.Operation> {
+    public static final PowerOperation INSTANCE = new PowerOperation();
+    public static final SerializableArgument.Type<PowerOperation> TYPE = SerializableArgument.singletonType(INSTANCE);
+
     public static final SimpleCommandExceptionType INVALID_OPERATION = new SimpleCommandExceptionType(Component.translatable("arguments.operation.invalid"));
     public static final SimpleCommandExceptionType DIVISION_ZERO_EXCEPTION = new SimpleCommandExceptionType(Component.translatable("arguments.operation.div0"));
 
-    public static PowerOperation operation() {
-        return new PowerOperation();
+    public static ArgumentType<PowerOperation.Operation> operation() {
+        return INSTANCE.toBrigadier();
     }
 
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, builder);
+    @Override
+    public Type<? extends ContextFree<Operation>> type() {
+        return TYPE;
     }
 
+    @Override
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+        return SuggestionContext.suggest(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, builder);
+    }
+
+    @Override
     public PowerOperation.Operation parse(StringReader stringReader) throws CommandSyntaxException {
         if (!stringReader.canRead()) throw INVALID_OPERATION.create();
 

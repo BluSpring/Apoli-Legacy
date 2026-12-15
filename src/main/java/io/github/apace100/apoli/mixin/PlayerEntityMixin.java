@@ -10,14 +10,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -109,17 +107,17 @@ public abstract class PlayerEntityMixin extends LivingEntity implements Nameable
     }
 
     @Inject(method = "hurtServer", at = @At(value = "RETURN", ordinal = 3), cancellable = true)
-    private void allowDamageIfModifyingPowersExist(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    private void allowDamageIfModifyingPowersExist(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
 
         boolean hasModifyingPower = false;
 
         if (source.getEntity() != null) {
-            if (source.is(DamageTypeTags.IS_PROJECTILE)) hasModifyingPower = PowerHolderComponent.hasPower(source.getEntity(), ModifyProjectileDamagePower.class, mpdp -> mpdp.doesApply(source, amount, this));
-            else hasModifyingPower = PowerHolderComponent.hasPower(source.getEntity(), ModifyDamageDealtPower.class, mddp -> mddp.doesApply(source, amount, this));
+            if (source.is(DamageTypeTags.IS_PROJECTILE)) hasModifyingPower = PowerHolderComponent.hasPower(source.getEntity(), ModifyProjectileDamagePower.class, mpdp -> mpdp.doesApply(source, damage, this));
+            else hasModifyingPower = PowerHolderComponent.hasPower(source.getEntity(), ModifyDamageDealtPower.class, mddp -> mddp.doesApply(source, damage, this));
         }
 
-        hasModifyingPower |= PowerHolderComponent.hasPower(this, ModifyDamageTakenPower.class, mdtp -> mdtp.doesApply(source, amount));
-        if (hasModifyingPower) cir.setReturnValue(super.hurtServer(level, source, amount));
+        hasModifyingPower |= PowerHolderComponent.hasPower(this, ModifyDamageTakenPower.class, mdtp -> mdtp.doesApply(source, damage));
+        if (hasModifyingPower) cir.setReturnValue(super.hurtServer(level, source, damage));
 
     }
 
@@ -180,7 +178,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements Nameable
     private void updateSwimmingPower(CallbackInfo ci) {
         if(PowerHolderComponent.hasPower(this, SwimmingPower.class)) {
             this.setSwimming(this.isSprinting() && !this.isPassenger());
-            this.wasTouchingWater = this.isSwimming();
+            for (EntityFluidInteraction.Tracker tracker : this.fluidInteraction.fluidTrackers) {
+                if (tracker.fluidType.is(FluidTags.WATER)) {
+                    tracker.wasInFluid = this.isSwimming();
+                }
+            }
             if (this.isSwimming()) {
                 this.fallDistance = 0.0F;
                 Vec3 look = this.getLookAngle();
@@ -192,26 +194,17 @@ public abstract class PlayerEntityMixin extends LivingEntity implements Nameable
     }
 
     @Inject(method = "stopSleepInBed", at = @At("HEAD"))
-    private void invokeWakeUpAction(boolean bl, boolean updateSleepingPlayers, CallbackInfo ci) {
-        if(!bl && !updateSleepingPlayers && getSleepingPos().isPresent()) {
+    private void invokeWakeUpAction(boolean forcefulWakeUp, boolean updateLevelList, CallbackInfo ci) {
+        if(!forcefulWakeUp && !updateLevelList && getSleepingPos().isPresent()) {
             BlockPos sleepingPos = getSleepingPos().get();
             PowerHolderComponent.getPowers(this, ActionOnWakeUp.class).stream().filter(p -> p.doesApply(sleepingPos)).forEach(p -> p.executeActions(sleepingPos, Direction.DOWN));
         }
     }
 
-    // Prevent healing if DisableRegenPower
-    // Note that this function was called "shouldHeal" instead of "canFoodHeal" at some point in time.
-    @Inject(method = "isHurt", at = @At("HEAD"), cancellable = true)
-    private void disableHeal(CallbackInfoReturnable<Boolean> info) {
-        if(PowerHolderComponent.hasPower(this, DisableRegenPower.class)) {
-            info.setReturnValue(false);
-        }
-    }
-
     // ModifyExhaustion
-    @ModifyVariable(at = @At("HEAD"), method = "causeFoodExhaustion", ordinal = 0, argsOnly = true)
-    private float modifyExhaustion(float exhaustionIn) {
-        return PowerHolderComponent.modify(this, ModifyExhaustionPower.class, exhaustionIn);
+    @ModifyVariable(at = @At("HEAD"), method = "causeFoodExhaustion", argsOnly = true, name = "amount")
+    private float modifyExhaustion(float amount) {
+        return PowerHolderComponent.modify(this, ModifyExhaustionPower.class, amount);
     }
 
     @Inject(method = "dropEquipment", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;dropAll()V"))

@@ -7,8 +7,9 @@ import io.github.apace100.apoli.access.NameMutableDamageSource;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -99,18 +100,23 @@ public class DamageSourceDescription {
     }
 
     private void findBestMatchingDamageType(DamageSources damageSources) {
-        Optional<? extends Holder<DamageType>> bestMatchingDamageType = damageSources.damageTypes.listElements()
+        if (damageSources.damageTypes instanceof HolderLookup<DamageType> lookup) {
+            Optional<? extends Holder<DamageType>> bestMatchingDamageType = lookup.listElements()
                 .max(Comparator.comparingInt(this::getTagMatches));
-        if(bestMatchingDamageType.isPresent()) {
-            Holder<DamageType> bestMatch = bestMatchingDamageType.get();
-            int bestMatchTagCount = getTagMatches(bestMatch);
-            if(bestMatchTagCount < TAG_COUNT) {
-                Apoli.LOGGER.warn("Could not find a perfect damage type for legacy damage source field, best match: {} out of {} tags with damage type \"{}\". Consider creating your own custom damage type.",
+            if(bestMatchingDamageType.isPresent()) {
+                Holder<DamageType> bestMatch = bestMatchingDamageType.get();
+                int bestMatchTagCount = getTagMatches(bestMatch);
+                if(bestMatchTagCount < TAG_COUNT) {
+                    Apoli.LOGGER.warn("Could not find a perfect damage type for legacy damage source field, best match: {} out of {} tags with damage type \"{}\". Consider creating your own custom damage type.",
                         bestMatchTagCount, TAG_COUNT, bestMatch.unwrapKey().map(ResourceKey::identifier).map(Identifier::toString).orElse("<unknown>"));
+                }
+                damageType = bestMatch.unwrapKey().orElseThrow();
+            } else {
+                throw new NoSuchElementException("Damage type registry was empty or not loaded yet");
             }
-            damageType = bestMatch.unwrapKey().orElseThrow();
         } else {
-            throw new NoSuchElementException("Damage type registry was empty or not loaded yet");
+            // FIXME 26.4: how the hell do we do this...
+            throw new NoSuchElementException("Damage type registry isn't a holder lookup!");
         }
     }
 

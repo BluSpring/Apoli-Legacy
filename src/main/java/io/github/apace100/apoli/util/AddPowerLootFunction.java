@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -54,6 +55,10 @@ public class AddPowerLootFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         StackPowerUtil.addPower(stack, slot, powerId, hidden, negative);
         return stack;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     public static LootItemConditionalFunction.Builder<?> builder(EquipmentSlot slot, Identifier powerId, boolean hidden, boolean negative) {

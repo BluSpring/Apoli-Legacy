@@ -1,7 +1,6 @@
 package io.github.apace100.apoli.power;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.github.apace100.apoli.Apoli;
 import io.github.apace100.apoli.power.factory.PowerFactory;
 import io.github.apace100.calio.data.SerializableData;
@@ -11,9 +10,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -101,7 +100,7 @@ public class OverlayPower extends Power {
                 break;
         }
 
-        guiGraphics.blit(RenderPipelines.GUI_NAUSEA_OVERLAY, texture, 0, 0, 0f, 0f, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), ARGB.colorFromFloat(a, g, h, k));
+        guiGraphics.blit(GuiPipeline.NAUSEA_OVERLAY, texture, 0, 0, 0f, 0f, client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight(), ARGB.colorFromFloat(a, g, h, k));
 
         guiGraphics.guiRenderState.addGuiElement(new GuiElementRenderState() {
             @Override
@@ -113,7 +112,7 @@ public class OverlayPower extends Power {
             }
 
             @Override
-            public RenderPipeline pipeline() {
+            public GuiPipeline pipeline() {
                 if (drawMode == DrawMode.NAUSEA) {
                     return NAUSEA_PIPELINE;
                 } else {
@@ -124,8 +123,8 @@ public class OverlayPower extends Power {
             @Override
             public TextureSetup textureSetup() {
                 var clientTexture = client.getTextureManager().getTexture(texture);
-                var gpuTextureView = clientTexture.getTextureView();
-                var gpuSampler = clientTexture.getSampler();
+                var gpuTextureView = clientTexture.textureView();
+                var gpuSampler = clientTexture.sampler();
                 return TextureSetup.singleTexture(gpuTextureView, gpuSampler);
             }
 

@@ -1,6 +1,5 @@
 package io.github.apace100.apoli.power.factory.condition;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import io.github.apace100.apoli.Apoli;
 import io.github.apace100.apoli.access.MovingEntity;
@@ -57,8 +56,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.AABB;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
 public class EntityConditions {
@@ -286,6 +287,9 @@ public class EntityConditions {
             .add("entity_type", SerializableDataTypes.ENTITY_TYPE),
             (data, entity) -> entity.getType() == data.get("entity_type")));
         register(ScoreboardCondition.getFactory());
+
+        var erroredCommands = new HashSet<String>();
+
         register(new ConditionFactory<>(Apoli.identifier("command"), new SerializableData()
             .add("command", SerializableDataTypes.STRING)
             .add("comparison", ApoliDataTypes.COMPARISON)
@@ -294,6 +298,7 @@ public class EntityConditions {
                 MinecraftServer server = entity.level().getServer();
                 if(server != null) {
                     boolean validOutput = !(entity instanceof ServerPlayer) || ((ServerPlayer)entity).connection != null;
+                    CompletableFuture<Integer> outputFuture = new CompletableFuture<>();
                     CommandSourceStack source = new CommandSourceStack(
                         Apoli.config.executeCommand.showOutput && validOutput ? entity instanceof ServerPlayer serverPlayer ? serverPlayer.commandSource() : CommandSource.NULL : CommandSource.NULL,
                         entity.position(),
@@ -301,13 +306,16 @@ public class EntityConditions {
                         entity.level() instanceof ServerLevel ? (ServerLevel)entity.level() : null,
                         Apoli.config.executeCommand.getPermissionHandler(),
                         server,
-                        entity);
-                    int output = 0;
-                    try {
-                        output = server.getCommands().getDispatcher().execute(data.getString("command").replaceFirst("/", ""), source);
-                    } catch (CommandSyntaxException e) {
-                        //throw new RuntimeException(e);
-                    }
+                        entity)
+                        .withCallback((_, result) -> {
+                            outputFuture.complete(result);
+                        });
+
+                    String command = data.getString("command").replaceFirst("/", "");
+                    server.getCommands().performPrefixedCommand(source, command);
+
+                    // Legacy: this feels like it'll be a problem.
+                    int output = outputFuture.join();
                     return ((Comparison)data.get("comparison")).compare(output, data.getInt("compare_to"));
                 }
                 return false;
@@ -322,7 +330,7 @@ public class EntityConditions {
                         LootParams lootContextParameterSet = new LootParams.Builder((ServerLevel) entity.level())
                                 .withParameter(LootContextParams.ORIGIN, entity.position())
                                 .withOptionalParameter(LootContextParams.THIS_ENTITY, entity)
-                                .create(LootContextParamSets.COMMAND);
+                                .create(LootContextParamSets.COMMAND_PREDICATE);
                         LootContext lootContext = new LootContext.Builder(lootContextParameterSet).create(Optional.empty());
                         return lootCondition.test(lootContext);
                     }

@@ -1,12 +1,14 @@
 package io.github.apace100.apoli.power;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.*;
 import io.github.apace100.apoli.Apoli;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
 public class OverlayPowerPipelines {
@@ -24,13 +26,13 @@ public class OverlayPowerPipelines {
         .buildSnippet();
 
     @Environment(EnvType.CLIENT)
-    public static final RenderPipeline OVERLAY_PIPELINE = RenderPipeline.builder(OVERLAY_SNIPPET)
+    public static final GuiPipeline OVERLAY_PIPELINE = GuiPipeline.of(() -> RenderPipeline.builder(OVERLAY_SNIPPET)
         .withLocation(Apoli.identifier("pipeline/overlay"))
-        .build();
+        .build());
 
     @Environment(EnvType.CLIENT)
-    public static final RenderPipeline NAUSEA_PIPELINE = RenderPipeline.builder(OVERLAY_SNIPPET)
+    public static final GuiPipeline NAUSEA_PIPELINE = GuiPipeline.of(() -> RenderPipeline.builder(OVERLAY_SNIPPET)
         .withLocation(Apoli.identifier("pipeline/overlay_nausea"))
         .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-        .build();
+        .build());
 }

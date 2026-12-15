@@ -3,6 +3,8 @@ package io.github.apace100.apoli;
 import de.dafuqs.additionalentityattributes.AdditionalEntityAttributes;
 import io.github.apace100.apoli.access.IdentifiedLootTable;
 import io.github.apace100.apoli.command.PowerCommand;
+import io.github.apace100.apoli.command.PowerOperation;
+import io.github.apace100.apoli.command.PowerTypeArgumentType;
 import io.github.apace100.apoli.command.ResourceCommand;
 import io.github.apace100.apoli.component.PowerHolderComponent;
 import io.github.apace100.apoli.component.PowerHolderComponentImpl;
@@ -103,6 +105,9 @@ public class Apoli implements ModInitializer, EntityComponentInitializer, Ordere
 		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Apoli.identifier("remove_power"), RemovePowerLootFunction.CODEC);
 
 		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Apoli.identifier("power"), PowerLootCondition.CODEC);
+
+		Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Apoli.identifier("power"), PowerTypeArgumentType.TYPE);
+		Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Apoli.identifier("power_operation"), PowerOperation.TYPE);
 
 		ApoliClassData.registerAll();
 

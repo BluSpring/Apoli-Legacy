@@ -273,7 +273,7 @@ public class PowerHolderComponentImpl implements PowerHolderComponent {
     public void applySyncPacket(RegistryFriendlyByteBuf buf) {
         CompoundTag compoundTag = buf.readNbt();
         if(compoundTag != null) {
-            this.fromTag(TagValueInput.create(ProblemReporter.DISCARDING, buf.registryAccess(), compoundTag), false);
+            this.fromTag(TagValueInput.create(ProblemReporter.DISCARDING, buf.registries(), compoundTag), false);
         }
     }
 

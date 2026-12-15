@@ -6,7 +6,6 @@
   "mixins": [
     "AbstractBlockMixin",
     "AbstractBlockStateMixin",
-    "ArgumentTypesMixin",
     "BiomeBuilderMixin",
     "BiomeMixin",
     "BlockItemMixin",
@@ -55,6 +54,7 @@
     "legacy.NearestAttackableTargetGoalMixin",
     "legacy.TargetingConditionsMixin",
     "legacy.apply_components.ItemStackMixin",
+    "powers.disable_regen.LivingEntityMixin",
     "powers.prevent_game_event.GameEventDispatcherMixin"
   ],
   "client": [

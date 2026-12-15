@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import io.github.apace100.apoli.power.factory.Factory;
 import io.github.apace100.calio.data.SerializableData;
 import io.github.apace100.calio.data.SerializableDataTypes;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
@@ -61,7 +61,7 @@ public class ConditionFactory<T> implements Factory {
         return data;
     }
 
-    public Instance read(JsonObject json, HolderLookup.Provider provider) {
+    public Instance read(JsonObject json, HolderGetter.Provider provider) {
         return new Instance(data.read(json, provider));
     }
 

@@ -112,7 +112,7 @@ public class ResourceCommand {
                 }
                 case OPERATION ->
                 {
-                    ScoreAccess score = command.getSource().getServer().getScoreboard().getOrCreatePlayerScore(ScoreHolderArgument.getName(command, "entity"), ObjectiveArgument.getObjective(command, "objective"));
+                    ScoreAccess score = command.getSource().getServer().getScoreboard().getOrCreatePlayerScore(ScoreHolderArgument.getName(command, "entity", ScoreHolderArgument.EMPTY_WILDCARD), ObjectiveArgument.getObjective(command, "objective"));
                     command.getArgument("operation", PowerOperation.Operation.class).apply(vIntPower, score);
                     PowerHolderComponent.syncPower(player, powerType);
                     command.getSource().sendSuccess(() -> Component.translatable("commands.scoreboard.players.operation.success.single", powerType.getIdentifier(), player.getScoreboardName(), vIntPower.getValue()), true);
@@ -151,7 +151,7 @@ public class ResourceCommand {
                 }
                 case OPERATION ->
                 {
-                    ScoreAccess score = command.getSource().getServer().getScoreboard().getOrCreatePlayerScore(ScoreHolderArgument.getName(command, "entity"), ObjectiveArgument.getObjective(command, "objective"));
+                    ScoreAccess score = command.getSource().getServer().getScoreboard().getOrCreatePlayerScore(ScoreHolderArgument.getName(command, "entity", ScoreHolderArgument.EMPTY_WILDCARD), ObjectiveArgument.getObjective(command, "objective"));
                     command.getArgument("operation", PowerOperation.Operation.class).apply(cooldownPower, score);
                     PowerHolderComponent.syncPower(player, powerType);
                     command.getSource().sendSuccess(() -> Component.translatable("commands.scoreboard.players.operation.success.single", powerType.getIdentifier(), player.getScoreboardName(), cooldownPower.getRemainingTicks()), true);
